@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reviews | Eventify</title><link rel="stylesheet" href="style.css"></head><body><main class="app">
+<div id="view">
+<h1><a class="back" href="event.html" aria-label="Back">←</a>Reviews</h1><p class="m">Jazz Night</p>
+<div id="sum"></div><div id="list"></div><button class="btn" id="wr">Write a review</button>
+</div>
+<div id="write" style="display:none">
+<h1>Write a review</h1><div class="card"><b>Jazz Night</b><div class="m">Sat 12 Dec · attended</div></div>
+<b>Your rating</b><div id="st"><button class="star">★</button><button class="star">★</button><button class="star">★</button><button class="star">★</button><button class="star">★</button></div>
+<div class="err" id="er" style="margin-top:6px"></div>
+<label for="tx">Your review</label><textarea id="tx" rows="5" placeholder="Share your opinion on the experience"></textarea>
+<button class="btn" id="sb">Submit review</button>
+</div>
+<div class="toast" id="msg" style="display:none">Review submitted</div>
+</main><nav id="tabs"><a href="index.html" class="on"><i></i>Discover</a><a href="my-events.html"><i></i>My Events</a><a href="saved.html"><i></i>Saved</a><a href="notifications.html"><i></i>Alerts</a></nav><script src="data.js"></script><script>
+let rating = 0;
+const stars = document.querySelectorAll(".star");
+
+function starText(n) {
+  let s = "";
+  for (let i = 1; i <= 5; i++) {
+    s = s + (i <= n ? "★" : "☆");
+  }
+  return s;
+}
+
+function show() {
+  if (reviews.length === 0) {
+    document.querySelector("#sum").innerHTML = "";
+    document.querySelector("#list").innerHTML = '<p class="empty">No reviews yet.</p>';
+    return;
+  }
+  let total = 0;
+  reviews.forEach(r => {
+    total = total + r.stars;
+  });
+  const avg = Math.round(total / reviews.length * 10) / 10;
+  let bars = "";
+  for (let n = 5; n >= 1; n--) {
+    const share = reviews.filter(r => r.stars === n).length / reviews.length * 100;
+    bars = bars + '<div class="row" style="flex-wrap:nowrap;font-size:12px"><span>' + n + '</span><div class="track"><div style="width:' + share + '%"></div></div></div>';
+  }
+  document.querySelector("#sum").innerHTML = '<div class="card row" style="flex-wrap:nowrap;gap:16px"><div style="text-align:center"><b style="font-size:36px">' + avg + '</b><div class="stars">' + starText(Math.round(avg)) + '</div><div class="m">' + reviews.length + ' reviews</div></div><div style="flex:1">' + bars + '</div></div>';
+  let html = "";
+  reviews.forEach(r => {
+    html = html + '<div class="card"><b>' + r.name + '</b> <span class="stars">' + starText(r.stars) + '</span> <span class="m">' + r.date + '</span><div>' + r.text + '</div></div>';
+  });
+  document.querySelector("#list").innerHTML = html;
+}
+
+stars.forEach((s, i) => {
+  s.addEventListener("click", () => {
+    rating = i + 1;
+    stars.forEach((x, j) => {
+      x.style.color = j < rating ? "#F5A623" : "#D1D5DB";
+    });
+    document.querySelector("#er").textContent = "";
+  });
+});
+
+document.querySelector("#wr").addEventListener("click", () => {
+  document.querySelector("#view").style.display = "none";
+  document.querySelector("#write").style.display = "block";
+});
+
+document.querySelector("#sb").addEventListener("click", () => {
+  if (rating === 0) {
+    document.querySelector("#er").textContent = "Please select a rating before submitting";
+    return;
+  }
+  reviews.unshift({ name: "You", stars: rating, date: "Today", text: document.querySelector("#tx").value });
+  show();
+  document.querySelector("#write").style.display = "none";
+  document.querySelector("#view").style.display = "block";
+  const m = document.querySelector("#msg");
+  m.style.display = "block";
+  setTimeout(() => {
+    m.style.display = "none";
+  }, 2000);
+});
+show();
+</script></body></html>
