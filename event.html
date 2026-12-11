@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Event Details | Eventify</title><link rel="stylesheet" href="style.css"></head><body><main class="app">
+<a class="back" href="index.html" aria-label="Back">←</a>
+<div class="ph" style="width:100%;height:200px;border-radius:12px"></div>
+<p><span class="tag">Music</span> <span class="tag ok">Open</span></p>
+<h1>Jazz Night</h1>
+<p>An evening of live jazz with local artists. Doors open at 7:30 PM.</p>
+<div class="card m">Date: Sat 12 Dec 2026 · 8:00 PM<br>Venue: Cairo Jazz Club<br>Location: Zamalek, Cairo<br>Organizer: Campus Music Society<br>Tickets left: 42</div>
+<a class="card" href="reviews.html" style="display:block"><b>4.7 ★</b> <span class="m">3 reviews</span></a>
+<div class="card"><b>Price in Egyptian pounds</b><div class="m" id="rate">Press the button to see today&#39;s exchange rate.</div><button class="btn alt" id="rateBtn">Show price in EGP</button></div>
+<div class="bar"><b style="color:#6C4DF6;font-size:20px">$15</b><a class="btn" href="booking.html">Book Now</a><button class="hb" id="hb" style="position:static" aria-label="Save event">♥</button></div>
+</main><nav id="tabs"><a href="index.html"><i></i>Discover</a><a href="my-events.html"><i></i>My Events</a><a href="saved.html"><i></i>Saved</a><a href="notifications.html"><i></i>Alerts</a></nav><script src="data.js"></script><script>
+const heart = document.querySelector("#hb");
+const rate = document.querySelector("#rate");
+const rateBtn = document.querySelector("#rateBtn");
+
+heart.addEventListener("click", () => heart.classList.toggle("on"));
+
+rateBtn.addEventListener("click", async function () {
+  rate.textContent = "Loading...";
+  const response = await fetch("https://open.er-api.com/v6/latest/USD");
+  const data = await response.json();
+  const egp = data.rates.EGP;
+  const total = Math.round(15 * egp * 100) / 100;
+  rate.textContent = "$15 = EGP " + total + " (1 USD = " + egp + " EGP)";
+});
+</script></body></html>

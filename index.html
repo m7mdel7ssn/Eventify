@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Discover | Eventify</title><link rel="stylesheet" href="style.css"></head><body><main class="app">
+<h1>Discover</h1>
+<div class="row"><input id="q" placeholder="Search events" aria-label="Search events"><button class="btn" id="go" style="width:90px;margin:0">Search</button></div>
+<div class="row" style="margin:12px 0"><select id="cat" aria-label="Category"><option value="">Category</option><option>Music</option><option>Tech</option><option>Art</option><option>Social</option><option>Sports</option><option>Education</option></select><select id="pr" aria-label="Price"><option value="">Price</option><option value="0">Free</option><option value="10">Up to $10</option><option value="20">Up to $20</option></select></div>
+<button id="clr" class="btn alt" style="margin:0 0 12px">Clear filters</button>
+<p id="cnt" class="m"></p><div id="out" class="grid"></div>
+</main><nav id="tabs"><a href="index.html" class="on"><i></i>Discover</a><a href="my-events.html"><i></i>My Events</a><a href="saved.html"><i></i>Saved</a><a href="notifications.html"><i></i>Alerts</a></nav><script src="data.js"></script><script>
+const out = document.querySelector("#out");
+const count = document.querySelector("#cnt");
+const q = document.querySelector("#q");
+const cat = document.querySelector("#cat");
+const pr = document.querySelector("#pr");
+
+function show() {
+  const word = q.value.toLowerCase();
+  const list = events.filter(e =>
+    (e.title + " " + e.desc).toLowerCase().includes(word) &&
+    (cat.value === "" || e.cat === cat.value) &&
+    (pr.value === "" || e.price <= pr.value)
+  );
+  count.textContent = list.length + " events";
+  if (list.length === 0) {
+    out.innerHTML = '<p class="empty">No events match your search. Try different keywords or clear filters.</p>';
+    return;
+  }
+  let html = "";
+  list.forEach(e => {
+    html = html + '<div class="card ev"><a href="event.html"><div class="ph"></div><div class="bd"><span class="tag">' + e.cat + '</span><b>' + e.title + '</b><span class="m">' + e.day + ' Dec · ' + e.time + '</span><span class="m">' + e.place + '</span><b class="pr">From $' + e.price + '</b></div></a><button class="hb" aria-label="Save event">♥</button></div>';
+  });
+  out.innerHTML = html;
+  document.querySelectorAll(".hb").forEach(b => {
+    b.addEventListener("click", () => b.classList.toggle("on"));
+  });
+}
+
+q.addEventListener("input", show);
+document.querySelector("#go").addEventListener("click", show);
+cat.addEventListener("change", show);
+pr.addEventListener("change", show);
+document.querySelector("#clr").addEventListener("click", () => {
+  q.value = "";
+  cat.value = "";
+  pr.value = "";
+  show();
+});
+show();
+</script></body></html>

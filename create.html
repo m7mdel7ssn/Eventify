@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Published Events | Eventify</title><link rel="stylesheet" href="style.css"></head><body><main class="app">
+<div id="list"><h1><a class="back" href="my-events.html" aria-label="Back">←</a>My published events</h1><button class="btn" id="new" style="margin:0 0 14px">+ Create event</button><div id="mine"></div></div>
+<div id="form" style="display:none"><h1><span id="ft">Create event</span></h1><div class="warn" id="note" style="display:none">Existing details were not changed.</div>
+<label for="t">Title</label><input id="t"><div class="err" id="et"></div>
+<label for="x">Description</label><input id="x"><div class="err" id="ex"></div>
+<label for="c">Category</label><select id="c"><option value="">Select category</option><option>Music</option><option>Tech</option><option>Art</option><option>Social</option><option>Sports</option><option>Education</option></select><div class="err" id="ec"></div>
+<label for="d">Date</label><input id="d" type="date"><div class="err" id="ed"></div>
+<label for="tm">Time</label><input id="tm" placeholder="8:00 PM"><div class="err" id="etm"></div>
+<label for="v">Venue</label><input id="v"><div class="err" id="ev"></div>
+<label for="l">Location</label><input id="l"><div class="err" id="el"></div>
+<label for="p">Price ($)</label><input id="p" type="number"><div class="err" id="ep"></div>
+<div class="row"><button class="btn alt" id="cn" style="flex:1">Cancel</button><button class="btn" id="sv" style="flex:1">Save</button></div></div>
+<div id="prev" style="display:none"><h1>Preview</h1><div class="card"><div class="ph" style="width:100%;height:150px;border-radius:8px"></div><p><span class="tag" id="pc"></span> <span class="tag ok">Open</span></p><b style="font-size:20px" id="pt"></b><div class="m" id="pd"></div><div class="m" id="pv"></div><b class="pr" id="pp"></b></div><button class="btn alt" id="bd">Back to dashboard</button></div>
+<div class="toast" id="msg" style="display:none"></div>
+</main><nav id="tabs"><a href="index.html"><i></i>Discover</a><a href="my-events.html" class="on"><i></i>My Events</a><a href="saved.html"><i></i>Saved</a><a href="notifications.html"><i></i>Alerts</a></nav><script src="data.js"></script><script>
+const mine = [
+  { title: "Open Mic", desc: "Open night for student performers.", cat: "Music", date: "2026-12-18", time: "6:00 PM", venue: "Campus Cafe", place: "New Cairo", price: 0 }
+];
+let editing = -1;
+const ids = ["t", "x", "c", "d", "tm", "v", "l", "p"];
+const names = ["Title", "Description", "Category", "Date", "Time", "Venue", "Location", "Price"];
+const keys = ["title", "desc", "cat", "date", "time", "venue", "place", "price"];
+
+function view(name) {
+  document.querySelector("#list").style.display = name === "list" ? "block" : "none";
+  document.querySelector("#form").style.display = name === "form" ? "block" : "none";
+  document.querySelector("#prev").style.display = name === "prev" ? "block" : "none";
+}
+
+function toast(text) {
+  const m = document.querySelector("#msg");
+  m.textContent = text;
+  m.style.display = "block";
+  setTimeout(() => {
+    m.style.display = "none";
+  }, 2000);
+}
+
+function showList() {
+  let html = "";
+  mine.forEach(e => {
+    html = html + '<div class="card row"><div class="ph" style="width:56px;height:56px;border-radius:8px"></div><div style="flex:1"><b>' + e.title + '</b><div class="m">' + e.date + ' · ' + e.time + '</div><span class="tag ok">Published</span></div><button class="btn alt edit" style="width:auto;margin:0;padding:0 16px">Edit</button></div>';
+  });
+  if (mine.length === 0) {
+    html = '<p class="empty">You have not published any events yet.</p>';
+  }
+  document.querySelector("#mine").innerHTML = html;
+  document.querySelectorAll(".edit").forEach((b, i) => {
+    b.addEventListener("click", () => openForm(i));
+  });
+  view("list");
+}
+
+function openForm(i) {
+  editing = i;
+  document.querySelector("#note").style.display = "none";
+  document.querySelector("#ft").textContent = i === -1 ? "Create event" : "Edit event";
+  ids.forEach((id, k) => {
+    document.querySelector("#" + id).value = i === -1 ? "" : mine[i][keys[k]];
+    document.querySelector("#e" + (id === "tm" ? "tm" : id)).textContent = "";
+  });
+  view("form");
+}
+
+document.querySelector("#new").addEventListener("click", () => openForm(-1));
+document.querySelector("#cn").addEventListener("click", showList);
+document.querySelector("#bd").addEventListener("click", showList);
+
+document.querySelector("#sv").addEventListener("click", () => {
+  let ok = true;
+  ids.forEach((id, k) => {
+    const err = document.querySelector("#e" + id);
+    err.textContent = "";
+    if (document.querySelector("#" + id).value === "") {
+      err.textContent = names[k] + " is required";
+      ok = false;
+    }
+  });
+  const date = document.querySelector("#d").value;
+  if (date !== "" && date < today) {
+    document.querySelector("#ed").textContent = "Event date cannot be in the past";
+    ok = false;
+  }
+  if (document.querySelector("#p").value < 0) {
+    document.querySelector("#ep").textContent = "Enter a valid price";
+    ok = false;
+  }
+  if (!ok) {
+    if (editing !== -1) {
+      document.querySelector("#note").style.display = "block";
+    }
+    return;
+  }
+  const e = {};
+  ids.forEach((id, k) => {
+    e[keys[k]] = document.querySelector("#" + id).value;
+  });
+  if (editing === -1) {
+    mine.push(e);
+    document.querySelector("#pc").textContent = e.cat;
+    document.querySelector("#pt").textContent = e.title;
+    document.querySelector("#pd").textContent = e.date + " · " + e.time;
+    document.querySelector("#pv").textContent = e.venue + ", " + e.place;
+    document.querySelector("#pp").textContent = "From $" + e.price;
+    view("prev");
+    toast("Event published");
+  } else {
+    mine[editing] = e;
+    showList();
+    toast("Event updated successfully");
+  }
+});
+showList();
+</script></body></html>

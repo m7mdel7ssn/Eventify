@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Booking | Eventify</title><link rel="stylesheet" href="style.css"></head><body><main class="app">
+<div id="form">
+<h1><a class="back" href="event.html" aria-label="Back">←</a>Book tickets</h1>
+<div class="card"><b>Jazz Night</b><div class="m">Sat 12 Dec · 8:00 PM · $15 per ticket · 42 left</div></div>
+<label for="nm">Full name</label><input id="nm"><div class="err" id="enm"></div>
+<label for="em">Email</label><input id="em"><div class="err" id="eem"></div>
+<label for="ph">Phone</label><input id="ph"><div class="err" id="eph"></div>
+<label for="qt">Quantity (max 8)</label>
+<div class="row qty"><button id="mi" aria-label="Fewer">−</button><input id="qt" type="number" value="1"><button id="pl" aria-label="More">+</button></div>
+<div class="err" id="eqt" style="margin-top:6px"></div>
+<div class="row" style="justify-content:space-between"><span class="m">Total</span><b id="tot" style="font-size:24px">$15</b></div>
+<button class="btn" id="ok">Confirm Booking</button>
+</div>
+<div id="done" style="display:none">
+<div style="text-align:center;padding-top:30px"><div style="width:72px;height:72px;border-radius:50%;background:#22A06B;margin:0 auto 12px"></div><h1>Booking confirmed</h1><p class="m">Reference JAZZ-7K2M9</p></div>
+<div class="card"><b>Jazz Night</b><div class="m">Sat 12 Dec · 8:00 PM</div><div class="m" id="info"></div><b style="color:#6C4DF6" id="paid"></b></div>
+<a class="btn" href="my-events.html">Go to My Events</a><a class="btn alt" href="index.html">Browse more events</a>
+</div>
+</main><nav id="tabs"><a href="index.html" class="on"><i></i>Discover</a><a href="my-events.html"><i></i>My Events</a><a href="saved.html"><i></i>Saved</a><a href="notifications.html"><i></i>Alerts</a></nav><script src="data.js"></script><script>
+const price = 15;
+const qt = document.querySelector("#qt");
+const tot = document.querySelector("#tot");
+
+function updateTotal() {
+  tot.textContent = "$" + qt.value * price;
+}
+
+document.querySelector("#mi").addEventListener("click", () => {
+  qt.value = Number(qt.value) - 1;
+  updateTotal();
+});
+document.querySelector("#pl").addEventListener("click", () => {
+  qt.value = Number(qt.value) + 1;
+  updateTotal();
+});
+qt.addEventListener("input", updateTotal);
+
+function check(inputId, errId, bad, message) {
+  const input = document.querySelector(inputId);
+  const err = document.querySelector(errId);
+  if (bad) {
+    err.textContent = message;
+    input.style.borderColor = "#D92D20";
+    return false;
+  }
+  err.textContent = "";
+  input.style.borderColor = "#E5E7EB";
+  return true;
+}
+
+document.querySelector("#ok").addEventListener("click", () => {
+  const q = Number(qt.value);
+  const a = check("#nm", "#enm", document.querySelector("#nm").value === "", "Full name is required");
+  const b = check("#em", "#eem", !document.querySelector("#em").value.includes("@"), "Enter a valid email");
+  const c = check("#ph", "#eph", document.querySelector("#ph").value.length < 7, "Enter a valid phone number");
+  let msg = "";
+  if (q < 1) {
+    msg = "Quantity must be at least 1";
+  } else if (q > 8) {
+    msg = "Only 8 tickets available";
+  }
+  const d = check("#qt", "#eqt", msg !== "", msg);
+  if (a && b && c && d) {
+    document.querySelector("#form").style.display = "none";
+    document.querySelector("#done").style.display = "block";
+    document.querySelector("#info").textContent = q + " ticket(s)";
+    document.querySelector("#paid").textContent = "Total $" + q * price;
+  }
+});
+</script></body></html>

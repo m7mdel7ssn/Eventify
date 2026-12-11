@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Events | Eventify</title><link rel="stylesheet" href="style.css"></head><body><main class="app">
+<h1>My Events</h1><div id="rm"></div>
+<div class="tabs"><button id="tUp" style="color:#6C4DF6;border-bottom:3px solid #6C4DF6">Upcoming</button><button id="tPast">Past</button><button id="tCal">Calendar</button></div>
+<div id="up"></div><div id="past" style="display:none"></div>
+<div id="cal" style="display:none"><div class="card"><b>December 2026</b><div class="cal" id="days" style="margin-top:12px"></div></div><div id="dayOut"></div></div>
+<a class="btn" href="create.html">My published events</a>
+</main><nav id="tabs"><a href="index.html"><i></i>Discover</a><a href="my-events.html" class="on"><i></i>My Events</a><a href="saved.html"><i></i>Saved</a><a href="notifications.html"><i></i>Alerts</a></nav><script src="data.js"></script><script>
+const up = document.querySelector("#up");
+const past = document.querySelector("#past");
+const cal = document.querySelector("#cal");
+const dayOut = document.querySelector("#dayOut");
+const days = document.querySelector("#days");
+
+function cardHtml(b, review) {
+  let html = '<div class="card"><a href="event.html" style="display:block"><b>' + b.title + '</b><div class="m">' + b.day + ' Dec · ' + b.time + '</div><div class="m">' + b.place + '</div></a>';
+  if (review) {
+    html = html + '<a class="btn alt" href="reviews.html">Leave a review</a>';
+  }
+  return html + "</div>";
+}
+
+function listHtml(list, review, emptyText, link) {
+  if (list.length === 0) {
+    let html = '<p class="empty">' + emptyText + '</p>';
+    if (link) {
+      html = html + '<a class="btn" href="index.html">Discover Events</a>';
+    }
+    return html;
+  }
+  let html = "";
+  list.forEach(b => {
+    html = html + cardHtml(b, review);
+  });
+  return html;
+}
+
+up.innerHTML = listHtml(bookings.filter(b => b.status === "upcoming"), false, "You have no upcoming bookings.", true);
+past.innerHTML = listHtml(bookings.filter(b => b.status === "past"), true, "You have no past bookings.", false);
+
+const next = bookings.find(b => b.status === "upcoming");
+if (next) {
+  document.querySelector("#rm").innerHTML = '<a class="warn" href="event.html" style="display:block"><b>Reminder: ' + next.title + '</b><br>' + next.day + ' Dec · ' + next.time + ' · ' + next.place + '</a>';
+}
+
+let dayHtml = '<span></span><span></span>';
+for (let d = 1; d <= 31; d++) {
+  const has = bookings.find(b => b.day === d);
+  dayHtml = dayHtml + '<button class="' + (has ? "has" : "") + '">' + d + '</button>';
+}
+days.innerHTML = dayHtml;
+
+document.querySelectorAll("#days button").forEach((btn, i) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#days button").forEach(x => {
+      x.style.background = "#fff";
+      x.style.color = "#1A1A2E";
+    });
+    btn.style.background = "#6C4DF6";
+    btn.style.color = "#fff";
+    const list = bookings.filter(b => b.day === i + 1);
+    dayOut.innerHTML = "<b>" + (i + 1) + " Dec</b>" + listHtml(list, false, "No events scheduled for this date.", false);
+  });
+});
+
+function mark(id, active) {
+  const t = document.querySelector(id);
+  t.style.color = active ? "#6C4DF6" : "#6B7280";
+  t.style.borderBottom = active ? "3px solid #6C4DF6" : "3px solid transparent";
+}
+
+function tab(name) {
+  up.style.display = name === "up" ? "block" : "none";
+  past.style.display = name === "past" ? "block" : "none";
+  cal.style.display = name === "cal" ? "block" : "none";
+  mark("#tUp", name === "up");
+  mark("#tPast", name === "past");
+  mark("#tCal", name === "cal");
+}
+document.querySelector("#tUp").addEventListener("click", () => tab("up"));
+document.querySelector("#tPast").addEventListener("click", () => tab("past"));
+document.querySelector("#tCal").addEventListener("click", () => tab("cal"));
+</script></body></html>

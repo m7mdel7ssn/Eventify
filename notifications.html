@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notifications | Eventify</title><link rel="stylesheet" href="style.css"></head><body><main class="app">
+<div class="row" style="justify-content:space-between"><h1>Notifications</h1><button class="btn alt" id="mr" style="width:auto;margin:0 0 16px;padding:0 14px;color:#4B33C9">Mark all read</button></div>
+<div class="tabs"><button id="t-all" style="color:#6C4DF6;border-bottom:3px solid #6C4DF6">All</button><button id="t-booking">Bookings</button><button id="t-reminder">Reminders</button><button id="t-update">Updates</button></div>
+<div id="out"></div>
+<div class="card row" style="justify-content:space-between;background:#EEEAFE"><div><b>Never miss a moment</b><div class="m">Event reminders for your bookings</div></div><input type="checkbox" id="rem" checked style="width:24px;height:24px;min-height:0;margin:0" aria-label="Event reminders"></div>
+</main><nav id="tabs"><a href="index.html"><i></i>Discover</a><a href="my-events.html"><i></i>My Events</a><a href="saved.html"><i></i>Saved</a><a href="notifications.html" class="on"><i></i>Alerts</a></nav><script src="data.js"></script><script>
+let tab = "all";
+const out = document.querySelector("#out");
+const remind = document.querySelector("#rem");
+const colors = { booking: "#DCF5EA", reminder: "#FDE7C2", update: "#EEEAFE" };
+
+function show() {
+  const list = notes.filter(n => (tab === "all" || n.type === tab) && (remind.checked || n.type !== "reminder"));
+  if (list.length === 0) {
+    out.innerHTML = '<p class="empty">You&#39;re all caught up.</p>';
+    return;
+  }
+  let html = "";
+  list.forEach(n => {
+    html = html + '<div class="card note"><span class="ic" style="background:' + colors[n.type] + '"></span><div style="flex:1"><b>' + n.title + '</b><div class="m">' + n.text + '</div></div><div style="text-align:right"><div class="m" style="font-size:12px">' + n.time + '</div>' + (n.unread ? '<span class="dot" style="display:inline-block"></span>' : "") + '</div></div>';
+  });
+  out.innerHTML = html;
+}
+
+["all", "booking", "reminder", "update"].forEach(name => {
+  const b = document.querySelector("#t-" + name);
+  b.addEventListener("click", () => {
+    tab = name;
+    ["all", "booking", "reminder", "update"].forEach(other => {
+      const o = document.querySelector("#t-" + other);
+      o.style.color = other === name ? "#6C4DF6" : "#6B7280";
+      o.style.borderBottom = other === name ? "3px solid #6C4DF6" : "3px solid transparent";
+    });
+    show();
+  });
+});
+
+document.querySelector("#mr").addEventListener("click", () => {
+  notes.forEach(n => {
+    n.unread = false;
+  });
+  show();
+});
+remind.addEventListener("change", show);
+show();
+</script></body></html>
