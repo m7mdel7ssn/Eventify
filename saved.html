@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Saved Events | Eventify</title><link rel="stylesheet" href="style.css"></head><body><main class="app">
+<h1>My Saved Events</h1><div class="toast" id="msg" style="display:none"></div><div id="out" class="grid"></div><a class="btn" href="index.html">Explore Events</a>
+</main><nav id="tabs"><a href="index.html"><i></i>Discover</a><a href="my-events.html"><i></i>My Events</a><a href="saved.html" class="on"><i></i>Saved</a><a href="notifications.html"><i></i>Alerts</a></nav><script src="data.js"></script><script>
+let saved = events.filter((e, i) => i < 3);
+const out = document.querySelector("#out");
+
+function show() {
+  if (saved.length === 0) {
+    out.innerHTML = '<p class="empty" style="grid-column:1/-1">No saved events yet. Tap the heart on any event to save it.</p>';
+    return;
+  }
+  let html = "";
+  saved.forEach(e => {
+    html = html + '<div class="card"><b>' + e.title + '</b><div class="m">' + e.day + ' Dec · ' + e.place + '</div><div class="m">Price / $' + e.price + '</div><div class="row" style="justify-content:space-between;margin-top:8px"><button class="btn alt rm" style="width:auto;margin:0;padding:0 16px;color:#B42318">♥ Remove</button><a class="btn" href="event.html" style="width:auto;margin:0;padding:0 20px">Details</a></div></div>';
+  });
+  out.innerHTML = html;
+  document.querySelectorAll(".rm").forEach((b, i) => {
+    b.addEventListener("click", () => {
+      saved = saved.filter((e, j) => j !== i);
+      show();
+      const m = document.querySelector("#msg");
+      m.textContent = "Removed from saved";
+      m.style.display = "block";
+      setTimeout(() => {
+        m.style.display = "none";
+      }, 2000);
+    });
+  });
+}
+show();
+</script></body></html>
